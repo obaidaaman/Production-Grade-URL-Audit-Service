@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+bs4
+httpx
+redis
+python-dotenv
+slowapi
