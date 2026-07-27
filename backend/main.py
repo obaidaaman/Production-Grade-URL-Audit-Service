@@ -10,13 +10,16 @@ import asyncio
 from slowapi.errors import RateLimitExceeded
 from slowapi import _rate_limit_exceeded_handler
 import asyncio
+import os
 from extensions.extensions import limiter
 from logger.middleware import RequestIDMiddleware
+from dotenv import load_dotenv
+load_dotenv()
 @asynccontextmanager
 async def lifespan(app:FastAPI):
 
 
-    app.state.redis_client = Redis()
+    app.state.redis_client = Redis.from_url(os.environ["REDIS_URL"])
     app.state.audit_semaphore = asyncio.Semaphore(20)
    
     try:
@@ -29,7 +32,10 @@ app = FastAPI(debug=True, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_origins=[
+        "http://localhost:5173",
+        os.getenv("FRONTEND_URL"),
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
