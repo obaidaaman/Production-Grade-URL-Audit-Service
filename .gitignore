@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+frontend/.env
+backend/.env
+
+
+frontend/.env.*
+backend/.env.*
+
+# Keep examples
+!frontend/.env.example
+!backend/.env.example
+# Virtual environments
+.venv
