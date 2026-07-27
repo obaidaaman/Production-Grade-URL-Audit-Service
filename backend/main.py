@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Request
 import uvicorn
+from fastapi.middleware.cors import CORSMiddleware
 from routes.audit_routes import router
 from slowapi import Limiter
 from contextlib import asynccontextmanager
@@ -10,6 +11,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi import _rate_limit_exceeded_handler
 import asyncio
 from extensions.extensions import limiter
+from logger.middleware import RequestIDMiddleware
 @asynccontextmanager
 async def lifespan(app:FastAPI):
 
@@ -25,20 +27,29 @@ async def lifespan(app:FastAPI):
 app = FastAPI(debug=True, lifespan=lifespan)
 
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.state.limiter = limiter
 
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.include_router(router)
+app.add_middleware(RequestIDMiddleware)
 
 
 @app.get("/", status_code=200)
 @limiter.limit("10/minute")
 async def health(request:Request):
-    await asyncio.sleep(2)
+    
     return {
         "status": "healthy"
     }
 
 if __name__ == "__main__":
-    uvicorn.run(app)
+    uvicorn.run(app,access_log=False)

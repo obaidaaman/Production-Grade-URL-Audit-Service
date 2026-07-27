@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+bs4
+httpx
+redis
+python-dotenv
+slowapi
+structlog
+pytest
+pytest-asyncio
+pytest-httpx
+starlette
+respx==0.23.1
